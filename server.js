@@ -31,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
  if(searching>=2)return json(res,429,{error:'Pesquisa ocupada. Tente novamente.'});
  const today=new Date().toISOString().slice(0,10);if(today!==searchDay){searchDay=today;searchCalls=0;}
  const calls=available.length*c.sources.length;if(searchCalls+calls>dailyCap)return json(res,429,{error:'Limite diário de consultas ao fornecedor atingido.'});searchCalls+=calls;searching++;
- try{const data=await searchService.search(c);if(!data.status.some(x=>x.ok))return json(res,502,{error:'Nenhum motor respondeu. Verifique a configuração, quota ou ligação.'});if(searchCache.size>=50)searchCache.delete(searchCache.keys().next().value);searchCache.set(key,{time:now,data});return json(res,200,data);}catch{return json(res,502,{error:'Pesquisa temporariamente indisponível.'});}finally{searching--;}
+ try{const data=await searchService.search(c);if(!data.status.some(x=>x.ok))return json(res,502,{error:searchService.explainFailure(data.status)||'Nenhum motor respondeu.',status:data.status});if(searchCache.size>=50)searchCache.delete(searchCache.keys().next().value);searchCache.set(key,{time:now,data});return json(res,200,data);}catch{return json(res,502,{error:'Pesquisa temporariamente indisponível.'});}finally{searching--;}
  }
  if(pathname==='/api/listing'){
  if(req.method!=='POST')return json(res,405,{error:'Método não permitido.'});
